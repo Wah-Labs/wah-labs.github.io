@@ -36,27 +36,52 @@ function Home({ user }) {
     }
 
     return (
-        <main>
-            <h1>Meu Portfólio</h1>
+        <main className="home">
+            <section className="hero">
+                <span className="hero-label">PORTFÓLIOS ESTUDANTIS</span>
 
-            <p>
-                Bem-vindo à plataforma de portfólios estudantis.
-            </p>
+                <h1>
+                    Suas conquistas,
+                    <br />
+                    suas experiências,
+                    <br />
+                    <span>seu portfólio.</span>
+                </h1>
 
-            <p>
-                Aqui você pode apresentar suas informações,
-                projetos, aprendizagens e experiências.
-            </p>
-
-            <section>
-                <h2>Encontrar um portfólio</h2>
-
-                <p>
-                    Pesquise pelo nome de um estudante para acessar
-                    seu portfólio público.
+                <p className="hero-description">
+                    Um espaço para apresentar seus projetos,
+                    aprendizagens e experiências ao longo da
+                    sua trajetória estudantil.
                 </p>
 
-                <form onSubmit={handleSearch}>
+                <div className="hero-actions">
+                    {user ? (
+                        <Link to="/dashboard" className="primary-button">
+                            Acessar meu portfólio
+                        </Link>
+                    ) : (
+                        <>
+                            <Link to="/register" className="primary-button">
+                                Criar meu portfólio
+                            </Link>
+
+                            <Link to="/login" className="secondary-button">
+                                Já tenho uma conta
+                            </Link>
+                        </>
+                    )}
+                </div>
+            </section>
+
+            <section className="search-section">
+                <h2>Explore outros portfólios</h2>
+
+                <p>
+                    Encontre estudantes e conheça seus projetos
+                    pesquisando pelo nome.
+                </p>
+
+                <form className="search-form" onSubmit={handleSearch}>
                     <input
                         type="search"
                         placeholder="Nome do estudante..."
@@ -69,11 +94,15 @@ function Home({ user }) {
                     </button>
                 </form>
 
-                {error && <p role="alert">{error}</p>}
+                {error && (
+                    <p className="search-error" role="alert">
+                        {error}
+                    </p>
+                )}
 
                 {searched && !loading && !error && (
-                    <div>
-                        <h3>Resultados</h3>
+                    <div className="search-results">
+                        <h3>Resultados da pesquisa</h3>
 
                         {results.length === 0 ? (
                             <p>Nenhum portfólio encontrado.</p>
@@ -91,26 +120,6 @@ function Home({ user }) {
                     </div>
                 )}
             </section>
-
-            {user ? (
-                <Link to="/dashboard">
-                    Acessar meu Dashboard
-                </Link>
-            ) : (
-                <>
-                    <Link to="/login">
-                        Entrar na minha conta
-                    </Link>
-
-                    <p>
-                        Ainda não tem uma conta?
-                        {' '}
-                        <Link to="/register">
-                            Cadastre-se
-                        </Link>
-                    </p>
-                </>
-            )}
         </main>
     );
 }

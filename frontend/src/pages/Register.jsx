@@ -26,58 +26,78 @@ function Register({ onRegistered, onLogin }) {
     }
 
     return (
-        <main>
-            <h1>Criar conta</h1>
+        <main className="auth-page">
+            <section className="auth-card">
+                <h1>Crie sua conta</h1>
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="name">Nome</label>
-                    <input
-                        id="name"
-                        type="text"
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        required
-                    />
-                </div>
+                <p className="auth-description">
+                    Comece a construir e compartilhar sua trajetória estudantil.
+                </p>
 
-                <div>
-                    <label htmlFor="email">Email</label>
-                    <input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        required
-                    />
-                </div>
+                <form onSubmit={handleSubmit} className="auth-form">
+                    <div className="form-group">
+                        <label htmlFor="name">Nome completo</label>
+                        <input
+                            id="name"
+                            type="text"
+                            placeholder="Seu nome"
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                <div>
-                    <label htmlFor="password">Senha</label>
-                    <input
-                        id="password"
-                        type="password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        minLength={8}
-                        required
-                    />
-                </div>
+                    <div className="form-group">
+                        <label htmlFor="email">Email</label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="seuemail@exemplo.com"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                {error && <p>{error}</p>}
+                    <div className="form-group">
+                        <label htmlFor="password">Senha</label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Crie uma senha"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            minLength={8}
+                            required
+                        />
+                        <small className="password-hint">
+                            A senha deve ter pelo menos 8 caracteres.
+                        </small>
+                    </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? 'Criando conta...' : 'Cadastrar'}
-                </button>
-            </form>
+                    {error && (
+                        <p className="auth-error" role="alert">
+                            {error}
+                        </p>
+                    )}
 
-            <p>
-                Já tem uma conta?
-                {' '}
-                <button type="button" onClick={onLogin}>
-                    Fazer login
-                </button>
-            </p>
+                    <button
+                        type="submit"
+                        className="auth-submit"
+                        disabled={loading}
+                    >
+                        {loading ? 'Criando conta...' : 'Cadastrar'}
+                    </button>
+                </form>
+
+                <p className="auth-switch">
+                    Já tem uma conta?
+                    {' '}
+                    <button type="button" onClick={onLogin}>
+                        Fazer login
+                    </button>
+                </p>
+            </section>
         </main>
     );
 }

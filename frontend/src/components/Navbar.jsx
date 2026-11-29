@@ -4,9 +4,17 @@ import { Link, NavLink } from 'react-router-dom';
 function Navbar({ user, onLogout }) {
     return (
         <nav className="navbar">
-            <Link to="/" className="navbar-logo">
-                Meu Portfólio
-            </Link>
+            <div className="navbar-brand">
+                <img
+                    src="/White_Chicken.png"
+                    alt=""
+                    className="header-chicken"
+                />
+
+                <Link to="/" className="navbar-logo">
+                    Meu Portfólio
+                </Link>
+            </div>
 
             <div className="navbar-links">
                 <NavLink

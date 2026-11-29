@@ -25,46 +25,61 @@ function Login({ onLogin, onRegister }) {
     }
 
     return (
-        <main>
-            <h1>Login</h1>
+        <main className="auth-page">
+            <section className="auth-card">
+                <h1>Bem-vindo de volta</h1>
+                <p className="auth-description">
+                    Entre na sua conta para acessar seu portfólio.
+                </p>
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="email">Email</label>
-                    <input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        required
-                    />
-                </div>
+                <form onSubmit={handleSubmit} className="auth-form">
+                    <div className="form-group">
+                        <label htmlFor="email">Email</label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="seuemail@exemplo.com"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                <div>
-                    <label htmlFor="password">Senha</label>
-                    <input
-                        id="password"
-                        type="password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        required
-                    />
-                </div>
+                    <div className="form-group">
+                        <label htmlFor="password">Senha</label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Digite sua senha"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                {error && <p>{error}</p>}
+                    {error && (
+                        <p className="auth-error" role="alert">
+                            {error}
+                        </p>
+                    )}
 
-                <button type="submit" disabled={loading}>
-                    {loading ? 'Entrando...' : 'Entrar'}
-                </button>
-            </form>
+                    <button
+                        type="submit"
+                        className="auth-submit"
+                        disabled={loading}
+                    >
+                        {loading ? 'Entrando...' : 'Entrar'}
+                    </button>
+                </form>
 
-            <p>
-                Ainda não tem uma conta?
-                {' '}
-                <button type="button" onClick={onRegister}>
-                    Criar conta
-                </button>
-            </p>
+                <p className="auth-switch">
+                    Ainda não tem uma conta?
+                    {' '}
+                    <button type="button" onClick={onRegister}>
+                        Criar conta
+                    </button>
+                </p>
+            </section>
         </main>
     );
 }
