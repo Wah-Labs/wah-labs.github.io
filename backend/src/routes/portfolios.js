@@ -1,3 +1,4 @@
+
 import { Router } from 'express';
 import db from '../config/database.js';
 import authenticate from '../middleware/authenticate.js';
@@ -7,7 +8,7 @@ import fs from 'fs';
 
 const router = Router();
 
-
+// Upload profile photo
 router.post(
     '/sobre-mim/foto',
     authenticate,
@@ -26,7 +27,7 @@ router.post(
         `).get(req.user.id);
 
         if (!portfolio) {
-            await fs.promises.unlink(req.file.path);
+            await fs.promises.unlink(req.file.path).catch(() => {});
 
             return res.status(404).json({
                 message: 'Portfólio não encontrado.'
@@ -38,37 +39,40 @@ router.post(
             req.file.path
         );
 
+        // Update database first
         try {
             db.prepare(`
                 UPDATE portfolios
                 SET foto_perfil = ?
                 WHERE id = ?
             `).run(filePath, portfolio.id);
-
-            if (portfolio.foto_perfil) {
-                const oldPath = path.resolve(
-                    process.cwd(),
-                    portfolio.foto_perfil
-                );
-
-                await fs.promises.unlink(oldPath).catch(error => {
-                    if (error.code !== 'ENOENT') throw error;
-                });
-            }
-
-            return res.status(200).json({
-                message: 'Foto de perfil atualizada com sucesso!',
-                foto_perfil: filePath
-            });
         } catch (error) {
             await fs.promises.unlink(req.file.path).catch(() => {});
             return next(error);
         }
+
+        // Remove previous photo without risking the new one
+        if (portfolio.foto_perfil) {
+            const oldPath = path.resolve(
+                process.cwd(),
+                portfolio.foto_perfil
+            );
+
+            await fs.promises.unlink(oldPath).catch(error => {
+                if (error.code !== 'ENOENT') {
+                    console.error('Erro ao excluir foto antiga:', error);
+                }
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Foto de perfil atualizada com sucesso!',
+            foto_perfil: filePath
+        });
     }
 );
 
-
-
+// Update About Me information
 router.put('/sobre-mim', authenticate, (req, res) => {
     const {
         itinerario,
@@ -123,7 +127,7 @@ router.put('/sobre-mim', authenticate, (req, res) => {
     });
 });
 
-
+// Get authenticated user's portfolio
 router.get('/', authenticate, (req, res) => {
     const portfolio = db.prepare(`
         SELECT *
@@ -152,7 +156,7 @@ router.get('/', authenticate, (req, res) => {
     });
 });
 
-
+// Get public profile photo
 router.get('/:id/foto', (req, res, next) => {
     const portfolioId = Number(req.params.id);
 
@@ -214,6 +218,7 @@ router.get('/:id/foto', (req, res, next) => {
     });
 });
 
+// Get public portfolio
 router.get('/:id', (req, res) => {
     const portfolioId = Number(req.params.id);
 
@@ -223,21 +228,21 @@ router.get('/:id', (req, res) => {
         });
     }
 
-const portfolio = db.prepare(`
-    SELECT
-        portfolios.id,
-        portfolios.created_at,
-        portfolios.itinerario,
-        portfolios.turma,
-        portfolios.apresentacao,
-        portfolios.reflexao_anual,
-        portfolios.foto_perfil,
-        users.name
-    FROM portfolios
-    JOIN users
-        ON users.id = portfolios.user_id
-    WHERE portfolios.id = ?
-`).get(portfolioId);
+    const portfolio = db.prepare(`
+        SELECT
+            portfolios.id,
+            portfolios.created_at,
+            portfolios.itinerario,
+            portfolios.turma,
+            portfolios.apresentacao,
+            portfolios.reflexao_anual,
+            portfolios.foto_perfil,
+            users.name
+        FROM portfolios
+        JOIN users
+            ON users.id = portfolios.user_id
+        WHERE portfolios.id = ?
+    `).get(portfolioId);
 
     if (!portfolio) {
         return res.status(404).json({
@@ -252,15 +257,15 @@ const portfolio = db.prepare(`
         ORDER BY created_at DESC
     `).all(portfolioId);
 
-return res.status(200).json({
-    portfolio: {
-        ...portfolio,
-        foto_perfil: portfolio.foto_perfil
-            ? `/api/portfolio/${portfolio.id}/foto`
-            : null,
-        projetosSENAI
-    }
-});
+    return res.status(200).json({
+        portfolio: {
+            ...portfolio,
+            foto_perfil: portfolio.foto_perfil
+                ? `/api/portfolio/${portfolio.id}/foto`
+                : null,
+            projetosSENAI
+        }
+    });
 });
 
 export default router;

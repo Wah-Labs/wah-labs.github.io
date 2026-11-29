@@ -294,10 +294,6 @@ function Portfolio() {
                 )}
             </section>
 
-            <footer className="portfolio-footer">
-                Meu Portfólio — Plataforma de Portfólios Estudantis
-            </footer>
-
         </main>
     );
 }
