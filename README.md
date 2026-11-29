@@ -137,7 +137,7 @@ Em ambiente local, os valores padrão permitem executar o projeto sem configura�
 
 ## Desenvolvedor
 
-Projeto desenvolvido como parte das atividades acadêmicas e técnicas do SENAI. Criado por Victor Veras Ventura (3º)
+Projeto desenvolvido como parte das atividades acadêmicas e técnicas do SENAI. Criado por Victor Veras Ventura (3ºD)
 
 ---
 
