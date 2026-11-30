@@ -1,62 +1,78 @@
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from 'react';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 import {
     getPortfolio,
-    getImageUrl,
-    getProjectAttachments
+    getImageUrl
 } from '../services/api.js';
 
-function Portfolio() {
+function normalizarTexto(value) {
+    return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
+function salvarPortfolioRecente(portfolio, id) {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem('recentPortfolios') || '[]'
+        );
+
+        const recentPortfolio = {
+            id: String(id),
+            name: portfolio.name || 'Estudante',
+            turma: portfolio.turma || '',
+            foto_perfil: portfolio.foto_perfil || null
+        };
+
+        const updated = [
+            recentPortfolio,
+            ...(Array.isArray(saved)
+                ? saved.filter(
+                    (item) => String(item.id) !== String(id)
+                )
+                : [])
+        ].slice(0, 5);
+
+        localStorage.setItem(
+            'recentPortfolios',
+            JSON.stringify(updated)
+        );
+    } catch {
+    }
+}
+
+function Portfolio({ onMenuVisibilityChange }) {
     const { id } = useParams();
 
     const [portfolio, setPortfolio] = useState(null);
-    const [projectAttachments, setProjectAttachments] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [search, setSearch] = useState('');
+
+    const menuRef = useRef(null);
 
     useEffect(() => {
         let cancelled = false;
 
-        async function loadPortfolio() {
+        async function carregarPortfolio() {
             try {
                 setLoading(true);
                 setError('');
 
                 const data = await getPortfolio(id);
 
-                if (cancelled) return;
-
-                setPortfolio(data);
-
-                const projects = data.projetosSENAI || [];
-
-                const results = await Promise.all(
-                    projects.map(async (project) => {
-                        try {
-                            const attachments = await getProjectAttachments(
-                                project.id
-                            );
-
-                            return [project.id, attachments];
-                        } catch (error) {
-                            console.error(
-                                `Erro ao carregar anexos do projeto ${project.id}:`,
-                                error
-                            );
-
-                            return [project.id, []];
-                        }
-                    })
-                );
-
                 if (!cancelled) {
-                    setProjectAttachments(
-                        Object.fromEntries(results)
-                    );
+                    setPortfolio(data);
+                    salvarPortfolioRecente(data, id);
                 }
-
             } catch (error) {
                 if (!cancelled) {
                     setError(error.message);
@@ -68,17 +84,78 @@ function Portfolio() {
             }
         }
 
-        loadPortfolio();
+        carregarPortfolio();
 
         return () => {
             cancelled = true;
         };
     }, [id]);
 
+    useEffect(() => {
+        const menu = menuRef.current;
+
+        if (!menu) return;
+
+        const navbar = document.querySelector('.navbar');
+        const navbarHeight = navbar
+            ? navbar.getBoundingClientRect().height
+            : 72;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    onMenuVisibilityChange(false);
+                    return;
+                }
+
+                const menuIsAboveNavbar =
+                    entry.boundingClientRect.top < navbarHeight;
+
+                onMenuVisibilityChange(menuIsAboveNavbar);
+            },
+            {
+                root: null,
+                rootMargin: `-${navbarHeight}px 0px 0px 0px`,
+                threshold: 0
+            }
+        );
+
+        observer.observe(menu);
+
+        return () => {
+            observer.disconnect();
+            onMenuVisibilityChange(false);
+        };
+    }, [onMenuVisibilityChange, loading, error, portfolio]);
+
+    const projects = portfolio?.projetosSENAI || [];
+
+    const filteredProjects = useMemo(() => {
+        const query = normalizarTexto(search.trim());
+
+        if (!query) return projects;
+
+        return projects.filter((project) => {
+            const conteudoPesquisavel = [
+                project.titulo,
+                project.informacao,
+                project.descricao,
+                project.relatorios_tecnicos,
+                project.aprendizagens,
+                project.competencias,
+                project.autoavaliacao
+            ].map(normalizarTexto).join(' ');
+
+            return conteudoPesquisavel.includes(query);
+        });
+    }, [projects, search]);
+
     if (loading) {
         return (
             <main className="portfolio-page">
-                <p className="portfolio-status">Carregando portfólio...</p>
+                <p className="portfolio-status">
+                    Carregando portfólio...
+                </p>
             </main>
         );
     }
@@ -103,13 +180,8 @@ function Portfolio() {
         );
     }
 
-    const projects = portfolio.projetosSENAI || [];
-
     return (
         <main className="portfolio-page">
-
-            {/* Profile header */}
-
             <section className="portfolio-profile">
                 <div className="portfolio-profile-photo">
                     {portfolio.foto_perfil ? (
@@ -145,10 +217,19 @@ function Portfolio() {
                 </div>
             </section>
 
+            <nav
+                className="portfolio-menu"
+                aria-label="Menu do portfólio"
+                ref={menuRef}
+            >
+                <a href="#about">Sobre Mim</a>
+                <a href="#projects">Projetos SENAI</a>
+            </nav>
 
-            {/* About me */}
-
-            <section className="portfolio-section">
+            <section
+                className="portfolio-section"
+                id="about"
+            >
                 <h2>Sobre Mim</h2>
 
                 <div className="portfolio-about-content">
@@ -168,132 +249,73 @@ function Portfolio() {
                 </div>
             </section>
 
-
-            {/* SENAI projects */}
-
-            <section className="portfolio-section">
+            <section
+                className="portfolio-section"
+                id="projects"
+            >
                 <h2>Projetos SENAI</h2>
+
+                <div className="project-directory-intro">
+                    <p>
+                        Explore os projetos desenvolvidos ao longo da
+                        formação. Selecione um deles para ver os detalhes.
+                    </p>
+
+                    <label
+                        className="project-search"
+                        htmlFor="project-search-input"
+                    >
+                        <span>Pesquisar projetos</span>
+
+                        <input
+                            id="project-search-input"
+                            type="search"
+                            placeholder="Digite um título ou palavra-chave..."
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
+                    </label>
+                </div>
 
                 {projects.length === 0 ? (
                     <p className="portfolio-empty">
                         Este portfólio ainda não possui projetos.
                     </p>
+                ) : filteredProjects.length === 0 ? (
+                    <p className="portfolio-empty">
+                        Nenhum projeto encontrado para essa pesquisa.
+                    </p>
                 ) : (
                     <div className="portfolio-project-list">
-                        {projects.map((project, index) => {
-                            const attachments =
-                                projectAttachments[project.id] || [];
+                        {filteredProjects.map((project) => (
+                            <article
+                                className="portfolio-project-card"
+                                key={project.id}
+                            >
+                                <span className="portfolio-project-number">
+                                    PROJETO SENAI
+                                </span>
 
-                            return (
-                                <article
-                                    className="portfolio-project"
-                                    key={project.id}
+                                <h3>{project.titulo}</h3>
+
+                                <p>
+                                    {project.informacao ||
+                                        project.descricao ||
+                                        'Confira os detalhes deste projeto.'}
+                                </p>
+
+                                <Link
+                                    className="project-open-link"
+                                    to={`/portfolio/${id}/projeto/${project.id}`}
                                 >
-                                    <div className="portfolio-project-header">
-                                        <span className="portfolio-project-number">
-                                            PROJETO {index + 1}
-                                        </span>
-
-                                        <h3>{project.titulo}</h3>
-                                    </div>
-
-                                    <div className="portfolio-project-details">
-
-                                        <div className="portfolio-text-block">
-                                            <h4>Informação</h4>
-                                            <p>
-                                                {project.informacao || 'Não informado.'}
-                                            </p>
-                                        </div>
-
-                                        <div className="portfolio-text-block">
-                                            <h4>Descrição</h4>
-                                            <p>
-                                                {project.descricao || 'Não informado.'}
-                                            </p>
-                                        </div>
-
-                                        <div className="portfolio-text-block">
-                                            <h4>Relatórios técnicos</h4>
-                                            <p>
-                                                {project.relatorios_tecnicos || 'Não informado.'}
-                                            </p>
-                                        </div>
-
-                                        <div className="portfolio-text-block">
-                                            <h4>Aprendizagens</h4>
-                                            <p>
-                                                {project.aprendizagens || 'Não informado.'}
-                                            </p>
-                                        </div>
-
-                                        <div className="portfolio-text-block">
-                                            <h4>Competências</h4>
-                                            <p>
-                                                {project.competencias || 'Não informado.'}
-                                            </p>
-                                        </div>
-
-                                        <div className="portfolio-text-block">
-                                            <h4>Autoavaliação</h4>
-                                            <p>
-                                                {project.autoavaliacao || 'Não informado.'}
-                                            </p>
-                                        </div>
-
-                                    </div>
-
-
-                                    {/* Attachments */}
-
-                                    <div className="portfolio-attachments">
-                                        <h4>Anexos</h4>
-
-                                        {attachments.length === 0 ? (
-                                            <p className="portfolio-empty">
-                                                Nenhum anexo disponível.
-                                            </p>
-                                        ) : (
-                                            <div className="portfolio-attachment-list">
-                                                {attachments.map((attachment) => (
-                                                    <div
-                                                        className="portfolio-attachment"
-                                                        key={attachment.id}
-                                                    >
-                                                        {attachment.tipo?.startsWith('image/') && (
-                                                            <a
-                                                                href={getImageUrl(attachment.url)}
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                            >
-                                                                <img
-                                                                    src={getImageUrl(attachment.url)}
-                                                                    alt={attachment.nome}
-                                                                    loading="lazy"
-                                                                />
-                                                            </a>
-                                                        )}
-
-                                                        <a
-                                                            className="portfolio-attachment-link"
-                                                            href={getImageUrl(attachment.url)}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                        >
-                                                            {attachment.nome}
-                                                        </a>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                </article>
-                            );
-                        })}
+                                    Ver projeto
+                                    <span aria-hidden="true"> →</span>
+                                </Link>
+                            </article>
+                        ))}
                     </div>
                 )}
             </section>
-
         </main>
     );
 }

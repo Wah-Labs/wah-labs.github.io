@@ -17,16 +17,16 @@ function Dashboard({ user, onLogout }) {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const [projectAttachments, setProjectAttachments] = useState({});
-    const [attachmentFeedback, setAttachmentFeedback] = useState({});
-    const [attachmentFiles, setAttachmentFiles] = useState({});
-    const [uploadingAttachmentId, setUploadingAttachmentId] = useState(null);
+    const [anexosProjeto, setAnexosProjeto] = useState({});
+    const [retornoAnexo, setRetornoAnexo] = useState({});
+    const [arquivosAnexo, setArquivosAnexo] = useState({});
+    const [idProjetoEnviandoAnexo, setIdProjetoEnviandoAnexo] = useState(null);
     const [message, setMessage] = useState('');
     const [editing, setEditing] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
     const [uploading, setUploading] = useState(false);
 
-    const emptyProject = {
+    const projetoVazio = {
         titulo: '',
         informacao: '',
         descricao: '',
@@ -36,20 +36,10 @@ function Dashboard({ user, onLogout }) {
         autoavaliacao: ''
     };
 
-    const [editingProjectId, setEditingProjectId] = useState(null);
-
-    const [editingProjectForm, setEditingProjectForm] = useState({
-        titulo: '',
-        informacao: '',
-        descricao: '',
-        relatorios_tecnicos: '',
-        aprendizagens: '',
-        competencias: '',
-        autoavaliacao: ''
-    });
-
-    const [projectForm, setProjectForm] = useState(emptyProject);
-    const [creatingProject, setCreatingProject] = useState(false);
+    const [idProjetoEmEdicao, setIdProjetoEmEdicao] = useState(null);
+    const [formularioEdicaoProjeto, setFormularioEdicaoProjeto] = useState(projetoVazio);
+    const [formularioProjeto, setFormularioProjeto] = useState(projetoVazio);
+    const [criandoProjeto, setCriandoProjeto] = useState(false);
 
     const [form, setForm] = useState({
         itinerario: '',
@@ -58,9 +48,8 @@ function Dashboard({ user, onLogout }) {
         reflexao_anual: ''
     });
 
-    // Load portfolio
     useEffect(() => {
-        async function loadPortfolio() {
+        async function carregarPortfolio() {
             try {
                 const data = await getMyPortfolio();
 
@@ -79,14 +68,13 @@ function Dashboard({ user, onLogout }) {
             }
         }
 
-        loadPortfolio();
+        carregarPortfolio();
     }, []);
 
-    // Load project attachments
     useEffect(() => {
         if (!portfolio?.projetosSENAI) return;
 
-        async function loadAttachments() {
+        async function carregarAnexos() {
             try {
                 const results = await Promise.all(
                     portfolio.projetosSENAI.map(async (project) => {
@@ -95,13 +83,13 @@ function Dashboard({ user, onLogout }) {
                     })
                 );
 
-                setProjectAttachments(Object.fromEntries(results));
+                setAnexosProjeto(Object.fromEntries(results));
             } catch (error) {
                 console.error('Erro ao carregar anexos:', error);
             }
         }
 
-        loadAttachments();
+        carregarAnexos();
     }, [portfolio]);
 
     function handleChange(event) {
@@ -113,34 +101,34 @@ function Dashboard({ user, onLogout }) {
         }));
     }
 
-    function handleProjectChange(event) {
+    function handleAlterarProjeto(event) {
         const { name, value } = event.target;
 
-        setProjectForm(previous => ({
+        setFormularioProjeto(previous => ({
             ...previous,
             [name]: value
         }));
     }
 
-    function handleEditProjectChange(event) {
+    function handleAlterarProjetoEmEdicao(event) {
         const { name, value } = event.target;
 
-        setEditingProjectForm(previous => ({
+        setFormularioEdicaoProjeto(previous => ({
             ...previous,
             [name]: value
         }));
     }
 
-    function handleAttachmentChange(event, projectId) {
+    function handleAlterarAnexo(event, projectId) {
         const file = event.target.files[0] || null;
 
-        setAttachmentFiles(previous => ({
+        setArquivosAnexo(previous => ({
             ...previous,
             [projectId]: file
         }));
     }
 
-    async function handleSave(event) {
+    async function handleSalvar(event) {
         event.preventDefault();
 
         setError('');
@@ -164,7 +152,7 @@ function Dashboard({ user, onLogout }) {
         }
     }
 
-    async function handlePhotoUpload(event) {
+    async function handleEnviarFoto(event) {
         event.preventDefault();
 
         const uploadForm = event.currentTarget;
@@ -181,8 +169,8 @@ function Dashboard({ user, onLogout }) {
         try {
             await uploadProfilePicture(selectedFile);
 
-            const updatedPortfolio = await getMyPortfolio();
-            setPortfolio(updatedPortfolio);
+            const portfolioAtualizado = await getMyPortfolio();
+            setPortfolio(portfolioAtualizado);
 
             setSelectedFile(null);
             uploadForm.reset();
@@ -195,34 +183,34 @@ function Dashboard({ user, onLogout }) {
         }
     }
 
-    async function handleProjectSubmit(event) {
+    async function handleEnviarProjeto(event) {
         event.preventDefault();
 
         setError('');
         setMessage('');
-        setCreatingProject(true);
+        setCriandoProjeto(true);
 
         try {
-            await createSenaiProject(projectForm);
+            await createSenaiProject(formularioProjeto);
 
-            const updatedPortfolio = await getMyPortfolio();
-            setPortfolio(updatedPortfolio);
+            const portfolioAtualizado = await getMyPortfolio();
+            setPortfolio(portfolioAtualizado);
 
-            setProjectForm(emptyProject);
+            setFormularioProjeto(projetoVazio);
             event.currentTarget.reset();
 
             setMessage('Projeto criado com sucesso!');
         } catch (error) {
             setError(error.message);
         } finally {
-            setCreatingProject(false);
+            setCriandoProjeto(false);
         }
     }
 
-    function handleEditProject(project) {
-        setEditingProjectId(project.id);
+    function handleEditarProjeto(project) {
+        setIdProjetoEmEdicao(project.id);
 
-        setEditingProjectForm({
+        setFormularioEdicaoProjeto({
             titulo: project.titulo || '',
             informacao: project.informacao || '',
             descricao: project.descricao || '',
@@ -233,26 +221,26 @@ function Dashboard({ user, onLogout }) {
         });
     }
 
-    async function handleEditProjectSubmit(event) {
+    async function handleSalvarEdicaoProjeto(event) {
         event.preventDefault();
 
         setError('');
         setMessage('');
 
         try {
-            await updateSenaiProject(editingProjectId, editingProjectForm);
+            await updateSenaiProject(idProjetoEmEdicao, formularioEdicaoProjeto);
 
-            const updatedPortfolio = await getMyPortfolio();
-            setPortfolio(updatedPortfolio);
+            const portfolioAtualizado = await getMyPortfolio();
+            setPortfolio(portfolioAtualizado);
 
-            setEditingProjectId(null);
+            setIdProjetoEmEdicao(null);
             setMessage('Projeto atualizado com sucesso!');
         } catch (error) {
             setError(error.message);
         }
     }
 
-    async function handleDeleteProject(id) {
+    async function handleExcluirProjeto(id) {
         const confirmed = window.confirm(
             'Tem certeza de que deseja excluir este projeto?'
         );
@@ -265,8 +253,8 @@ function Dashboard({ user, onLogout }) {
         try {
             await deleteSenaiProject(id);
 
-            const updatedPortfolio = await getMyPortfolio();
-            setPortfolio(updatedPortfolio);
+            const portfolioAtualizado = await getMyPortfolio();
+            setPortfolio(portfolioAtualizado);
 
             setMessage('Projeto excluído com sucesso!');
         } catch (error) {
@@ -274,43 +262,43 @@ function Dashboard({ user, onLogout }) {
         }
     }
 
-    async function handleAttachmentUpload(event, projectId) {
+    async function handleEnviarAnexo(event, projectId) {
         event.preventDefault();
 
         const uploadForm = event.currentTarget;
-        const file = attachmentFiles[projectId];
+        const file = arquivosAnexo[projectId];
 
         if (!file) {
-            setAttachmentFeedback(previous => ({
+            setRetornoAnexo(previous => ({
                 ...previous,
                 [projectId]: 'Selecione um arquivo primeiro.'
             }));
             return;
         }
 
-        setAttachmentFeedback(previous => ({
+        setRetornoAnexo(previous => ({
             ...previous,
             [projectId]: 'Enviando arquivo...'
         }));
 
-        setUploadingAttachmentId(projectId);
+        setIdProjetoEnviandoAnexo(projectId);
 
         try {
             await uploadProjectAttachment(projectId, file);
 
             const attachments = await getProjectAttachments(projectId);
 
-            setProjectAttachments(previous => ({
+            setAnexosProjeto(previous => ({
                 ...previous,
                 [projectId]: attachments
             }));
 
-            setAttachmentFeedback(previous => ({
+            setRetornoAnexo(previous => ({
                 ...previous,
                 [projectId]: 'Arquivo enviado com sucesso!'
             }));
 
-            setAttachmentFiles(previous => ({
+            setArquivosAnexo(previous => ({
                 ...previous,
                 [projectId]: null
             }));
@@ -319,12 +307,12 @@ function Dashboard({ user, onLogout }) {
         } catch (error) {
             console.error('Erro no upload:', error);
 
-            setAttachmentFeedback(previous => ({
+            setRetornoAnexo(previous => ({
                 ...previous,
                 [projectId]: `Erro: ${error.message}`
             }));
         } finally {
-            setUploadingAttachmentId(null);
+            setIdProjetoEnviandoAnexo(null);
         }
     }
 
@@ -342,9 +330,6 @@ function Dashboard({ user, onLogout }) {
 
     return (
         <main className="dashboard">
-
-            {/* Header */}
-
             <header className="dashboard-header">
                 <div>
                     <span className="dashboard-label">
@@ -365,8 +350,6 @@ function Dashboard({ user, onLogout }) {
                 </button>
             </header>
 
-            {/* Feedback messages */}
-
             {message && (
                 <p className="dashboard-message" role="status">
                     {message}
@@ -378,8 +361,6 @@ function Dashboard({ user, onLogout }) {
                     Erro: {error}
                 </p>
             )}
-
-            {/* Profile picture */}
 
             <section className="dashboard-card profile-section">
                 <h2>Foto de perfil</h2>
@@ -404,7 +385,7 @@ function Dashboard({ user, onLogout }) {
 
                 <form
                     className="dashboard-form"
-                    onSubmit={handlePhotoUpload}
+                    onSubmit={handleEnviarFoto}
                 >
                     <div className="form-group">
                         <label htmlFor="profile-photo">
@@ -430,8 +411,6 @@ function Dashboard({ user, onLogout }) {
                     </button>
                 </form>
             </section>
-
-            {/* Portfolio information */}
 
             <section className="dashboard-card">
                 <h2>Meu Portfólio</h2>
@@ -472,7 +451,7 @@ function Dashboard({ user, onLogout }) {
                 ) : (
                     <form
                         className="dashboard-form"
-                        onSubmit={handleSave}
+                        onSubmit={handleSalvar}
                     >
                         <div className="form-group">
                             <label htmlFor="itinerario">
@@ -557,14 +536,12 @@ function Dashboard({ user, onLogout }) {
                 )}
             </section>
 
-            {/* SENAI projects */}
-
             <section className="dashboard-card">
                 <h2>Meus Projetos SENAI</h2>
 
                 <form
                     className="dashboard-form project-create-form"
-                    onSubmit={handleProjectSubmit}
+                    onSubmit={handleEnviarProjeto}
                 >
                     <h3>Novo projeto</h3>
 
@@ -574,8 +551,8 @@ function Dashboard({ user, onLogout }) {
                         <input
                             id="titulo"
                             name="titulo"
-                            value={projectForm.titulo}
-                            onChange={handleProjectChange}
+                            value={formularioProjeto.titulo}
+                            onChange={handleAlterarProjeto}
                             required
                         />
                     </div>
@@ -586,8 +563,8 @@ function Dashboard({ user, onLogout }) {
                         <textarea
                             id="informacao"
                             name="informacao"
-                            value={projectForm.informacao}
-                            onChange={handleProjectChange}
+                            value={formularioProjeto.informacao}
+                            onChange={handleAlterarProjeto}
                         />
                     </div>
 
@@ -597,8 +574,8 @@ function Dashboard({ user, onLogout }) {
                         <textarea
                             id="descricao"
                             name="descricao"
-                            value={projectForm.descricao}
-                            onChange={handleProjectChange}
+                            value={formularioProjeto.descricao}
+                            onChange={handleAlterarProjeto}
                         />
                     </div>
 
@@ -610,8 +587,8 @@ function Dashboard({ user, onLogout }) {
                         <textarea
                             id="relatorios_tecnicos"
                             name="relatorios_tecnicos"
-                            value={projectForm.relatorios_tecnicos}
-                            onChange={handleProjectChange}
+                            value={formularioProjeto.relatorios_tecnicos}
+                            onChange={handleAlterarProjeto}
                         />
                     </div>
 
@@ -623,8 +600,8 @@ function Dashboard({ user, onLogout }) {
                         <textarea
                             id="aprendizagens"
                             name="aprendizagens"
-                            value={projectForm.aprendizagens}
-                            onChange={handleProjectChange}
+                            value={formularioProjeto.aprendizagens}
+                            onChange={handleAlterarProjeto}
                         />
                     </div>
 
@@ -636,8 +613,8 @@ function Dashboard({ user, onLogout }) {
                         <textarea
                             id="competencias"
                             name="competencias"
-                            value={projectForm.competencias}
-                            onChange={handleProjectChange}
+                            value={formularioProjeto.competencias}
+                            onChange={handleAlterarProjeto}
                         />
                     </div>
 
@@ -649,17 +626,17 @@ function Dashboard({ user, onLogout }) {
                         <textarea
                             id="autoavaliacao"
                             name="autoavaliacao"
-                            value={projectForm.autoavaliacao}
-                            onChange={handleProjectChange}
+                            value={formularioProjeto.autoavaliacao}
+                            onChange={handleAlterarProjeto}
                         />
                     </div>
 
                     <button
                         type="submit"
                         className="dashboard-button"
-                        disabled={creatingProject}
+                        disabled={criandoProjeto}
                     >
-                        {creatingProject ? 'Criando...' : 'Criar projeto'}
+                        {criandoProjeto ? 'Criando...' : 'Criar projeto'}
                     </button>
                 </form>
 
@@ -677,10 +654,10 @@ function Dashboard({ user, onLogout }) {
                             className="project-card"
                             key={project.id}
                         >
-                            {editingProjectId === project.id ? (
+                            {idProjetoEmEdicao === project.id ? (
                                 <form
                                     className="dashboard-form"
-                                    onSubmit={handleEditProjectSubmit}
+                                    onSubmit={handleSalvarEdicaoProjeto}
                                 >
                                     <h3>Editando projeto</h3>
 
@@ -689,8 +666,8 @@ function Dashboard({ user, onLogout }) {
 
                                         <input
                                             name="titulo"
-                                            value={editingProjectForm.titulo}
-                                            onChange={handleEditProjectChange}
+                                            value={formularioEdicaoProjeto.titulo}
+                                            onChange={handleAlterarProjetoEmEdicao}
                                             required
                                         />
                                     </div>
@@ -700,8 +677,8 @@ function Dashboard({ user, onLogout }) {
 
                                         <textarea
                                             name="informacao"
-                                            value={editingProjectForm.informacao}
-                                            onChange={handleEditProjectChange}
+                                            value={formularioEdicaoProjeto.informacao}
+                                            onChange={handleAlterarProjetoEmEdicao}
                                         />
                                     </div>
 
@@ -710,8 +687,8 @@ function Dashboard({ user, onLogout }) {
 
                                         <textarea
                                             name="descricao"
-                                            value={editingProjectForm.descricao}
-                                            onChange={handleEditProjectChange}
+                                            value={formularioEdicaoProjeto.descricao}
+                                            onChange={handleAlterarProjetoEmEdicao}
                                         />
                                     </div>
 
@@ -720,8 +697,8 @@ function Dashboard({ user, onLogout }) {
 
                                         <textarea
                                             name="relatorios_tecnicos"
-                                            value={editingProjectForm.relatorios_tecnicos}
-                                            onChange={handleEditProjectChange}
+                                            value={formularioEdicaoProjeto.relatorios_tecnicos}
+                                            onChange={handleAlterarProjetoEmEdicao}
                                         />
                                     </div>
 
@@ -730,8 +707,8 @@ function Dashboard({ user, onLogout }) {
 
                                         <textarea
                                             name="aprendizagens"
-                                            value={editingProjectForm.aprendizagens}
-                                            onChange={handleEditProjectChange}
+                                            value={formularioEdicaoProjeto.aprendizagens}
+                                            onChange={handleAlterarProjetoEmEdicao}
                                         />
                                     </div>
 
@@ -740,8 +717,8 @@ function Dashboard({ user, onLogout }) {
 
                                         <textarea
                                             name="competencias"
-                                            value={editingProjectForm.competencias}
-                                            onChange={handleEditProjectChange}
+                                            value={formularioEdicaoProjeto.competencias}
+                                            onChange={handleAlterarProjetoEmEdicao}
                                         />
                                     </div>
 
@@ -750,8 +727,8 @@ function Dashboard({ user, onLogout }) {
 
                                         <textarea
                                             name="autoavaliacao"
-                                            value={editingProjectForm.autoavaliacao}
-                                            onChange={handleEditProjectChange}
+                                            value={formularioEdicaoProjeto.autoavaliacao}
+                                            onChange={handleAlterarProjetoEmEdicao}
                                         />
                                     </div>
 
@@ -766,7 +743,7 @@ function Dashboard({ user, onLogout }) {
                                         <button
                                             type="button"
                                             className="dashboard-cancel"
-                                            onClick={() => setEditingProjectId(null)}
+                                            onClick={() => setIdProjetoEmEdicao(null)}
                                         >
                                             Cancelar
                                         </button>
@@ -810,7 +787,7 @@ function Dashboard({ user, onLogout }) {
                                         <button
                                             type="button"
                                             className="dashboard-button"
-                                            onClick={() => handleEditProject(project)}
+                                            onClick={() => handleEditarProjeto(project)}
                                         >
                                             Editar
                                         </button>
@@ -818,18 +795,16 @@ function Dashboard({ user, onLogout }) {
                                         <button
                                             type="button"
                                             className="dashboard-delete"
-                                            onClick={() => handleDeleteProject(project.id)}
+                                            onClick={() => handleExcluirProjeto(project.id)}
                                         >
                                             Excluir
                                         </button>
                                     </div>
 
-                                    {/* Attachment upload */}
-
                                     <form
                                         className="dashboard-form attachment-form"
                                         onSubmit={event =>
-                                            handleAttachmentUpload(event, project.id)
+                                            handleEnviarAnexo(event, project.id)
                                         }
                                     >
                                         <h4>Adicionar anexo</h4>
@@ -843,7 +818,7 @@ function Dashboard({ user, onLogout }) {
                                                 id={`attachment-${project.id}`}
                                                 type="file"
                                                 onChange={event =>
-                                                    handleAttachmentChange(event, project.id)
+                                                    handleAlterarAnexo(event, project.id)
                                                 }
                                             />
                                         </div>
@@ -852,31 +827,29 @@ function Dashboard({ user, onLogout }) {
                                             type="submit"
                                             className="dashboard-button"
                                             disabled={
-                                                uploadingAttachmentId === project.id ||
-                                                !attachmentFiles[project.id]
+                                                idProjetoEnviandoAnexo === project.id ||
+                                                !arquivosAnexo[project.id]
                                             }
                                         >
-                                            {uploadingAttachmentId === project.id
+                                            {idProjetoEnviandoAnexo === project.id
                                                 ? 'Enviando...'
                                                 : 'Enviar arquivo'}
                                         </button>
 
-                                        {attachmentFeedback[project.id] && (
+                                        {retornoAnexo[project.id] && (
                                             <p className="attachment-feedback">
-                                                {attachmentFeedback[project.id]}
+                                                {retornoAnexo[project.id]}
                                             </p>
                                         )}
                                     </form>
 
-                                    {/* Uploaded attachments */}
-
                                     <div className="project-attachments">
                                         <h4>Anexos</h4>
 
-                                        {(projectAttachments[project.id] || []).length === 0 ? (
+                                        {(anexosProjeto[project.id] || []).length === 0 ? (
                                             <p>Nenhum anexo enviado.</p>
                                         ) : (
-                                            projectAttachments[project.id].map(attachment => (
+                                            anexosProjeto[project.id].map(attachment => (
                                                 <div
                                                     className="attachment-item"
                                                     key={attachment.id}

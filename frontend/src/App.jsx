@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     BrowserRouter,
     Routes,
@@ -7,12 +7,13 @@ import {
     Navigate,
     useNavigate
 } from 'react-router-dom';
-import Footer from './components/Footer.jsx';
 
+import Footer from './components/Footer.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Portfolio from './pages/Portfolio.jsx';
+import Project from './pages/Project.jsx';
 import Home from './pages/Home.jsx';
 import Navbar from './components/Navbar.jsx';
 
@@ -25,8 +26,13 @@ function AppContent() {
     const [user, setUser] = useState(null);
     const [checkingSession, setCheckingSession] = useState(true);
     const [error, setError] = useState('');
+    const [mostrarLinksPortfolio, setMostrarLinksPortfolio] = useState(false);
 
     const navigate = useNavigate();
+
+    const handleVisibilidadeMenuPortfolio = useCallback((visible) => {
+        setMostrarLinksPortfolio(visible);
+    }, []);
 
     useEffect(() => {
         async function checkSession() {
@@ -61,7 +67,11 @@ function AppContent() {
 
     return (
         <>
-            <Navbar user={user} onLogout={handleLogout} />
+            <Navbar
+                user={user}
+                onLogout={handleLogout}
+                showPortfolioLinks={mostrarLinksPortfolio}
+            />
 
             {error && <p>Erro: {error}</p>}
 
@@ -118,7 +128,18 @@ function AppContent() {
 
                 <Route
                     path="/portfolio/:id"
-                    element={<Portfolio />}
+                    element={
+                        <Portfolio
+                            onMenuVisibilityChange={
+                                handleVisibilidadeMenuPortfolio
+                            }
+                        />
+                    }
+                />
+
+                <Route
+                    path="/portfolio/:id/projeto/:projectId"
+                    element={<Project />}
                 />
 
                 <Route

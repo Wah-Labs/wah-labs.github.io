@@ -1,18 +1,17 @@
 
 import { Router } from 'express';
 import db from '../config/database.js';
-import authenticate from '../middleware/authenticate.js';
-import upload, { uploadProfile } from '../middleware/upload.js';
+import autenticarRequisicao from '../middleware/authenticate.js';
+import { envioFotoPerfil } from '../middleware/upload.js';
 import path from 'path';
 import fs from 'fs';
 
 const router = Router();
 
-// Upload profile photo
 router.post(
     '/sobre-mim/foto',
-    authenticate,
-    uploadProfile.single('foto'),
+    autenticarRequisicao,
+    envioFotoPerfil.single('foto'),
     async (req, res, next) => {
         if (!req.file) {
             return res.status(400).json({
@@ -39,7 +38,6 @@ router.post(
             req.file.path
         );
 
-        // Update database first
         try {
             db.prepare(`
                 UPDATE portfolios
@@ -51,7 +49,6 @@ router.post(
             return next(error);
         }
 
-        // Remove previous photo without risking the new one
         if (portfolio.foto_perfil) {
             const oldPath = path.resolve(
                 process.cwd(),
@@ -72,8 +69,7 @@ router.post(
     }
 );
 
-// Update About Me information
-router.put('/sobre-mim', authenticate, (req, res) => {
+router.put('/sobre-mim', autenticarRequisicao, (req, res) => {
     const {
         itinerario,
         turma,
@@ -127,8 +123,7 @@ router.put('/sobre-mim', authenticate, (req, res) => {
     });
 });
 
-// Get authenticated user's portfolio
-router.get('/', authenticate, (req, res) => {
+router.get('/', autenticarRequisicao, (req, res) => {
     const portfolio = db.prepare(`
         SELECT *
         FROM portfolios
@@ -156,7 +151,6 @@ router.get('/', authenticate, (req, res) => {
     });
 });
 
-// Get public profile photo
 router.get('/:id/foto', (req, res, next) => {
     const portfolioId = Number(req.params.id);
 
@@ -203,7 +197,7 @@ router.get('/:id/foto', (req, res, next) => {
         });
     }
 
-    res.sendFile(filePath, (error) => {
+    res.sendFile(filePath, error => {
         if (error) {
             if (error.code === 'ENOENT') {
                 return res.status(404).json({
@@ -218,7 +212,6 @@ router.get('/:id/foto', (req, res, next) => {
     });
 });
 
-// Get public portfolio
 router.get('/:id', (req, res) => {
     const portfolioId = Number(req.params.id);
 

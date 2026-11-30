@@ -131,8 +131,6 @@ Em ambiente local, os valores padrão permitem executar o projeto sem configura�
 
 ## Acesso à Aplicação
 
-**Aplicação:** Em breve.
-
 **Repositório:** https://github.com/Wah-Labs/wah-labs.github.io.git
 
 ## Desenvolvedor

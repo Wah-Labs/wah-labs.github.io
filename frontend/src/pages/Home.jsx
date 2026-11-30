@@ -1,7 +1,22 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { searchPortfolios } from '../services/api.js';
+
+import {
+    searchPortfolios,
+    getImageUrl
+} from '../services/api.js';
+
+function obterPortfoliosRecentes() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem('recentPortfolios') || '[]'
+        );
+
+        return Array.isArray(saved) ? saved.slice(0, 5) : [];
+    } catch {
+        return [];
+    }
+}
 
 function Home({ user }) {
     const [query, setQuery] = useState('');
@@ -10,7 +25,9 @@ function Home({ user }) {
     const [error, setError] = useState('');
     const [searched, setSearched] = useState(false);
 
-    async function handleSearch(event) {
+    const [recentPortfolios] = useState(obterPortfoliosRecentes);
+
+    async function handlePesquisa(event) {
         event.preventDefault();
 
         if (query.trim().length < 2) {
@@ -81,7 +98,7 @@ function Home({ user }) {
                     pesquisando pelo nome.
                 </p>
 
-                <form className="search-form" onSubmit={handleSearch}>
+                <form className="search-form" onSubmit={handlePesquisa}>
                     <input
                         type="search"
                         placeholder="Nome do estudante..."
@@ -120,6 +137,53 @@ function Home({ user }) {
                     </div>
                 )}
             </section>
+
+            {recentPortfolios.length > 0 && (
+                <section className="recent-portfolios-section">
+                    <h2>Portfólios visitados recentemente</h2>
+
+                    <p>
+                        Continue explorando os portfólios que você visitou.
+                    </p>
+
+                    <div className="recent-portfolios-list">
+                        {recentPortfolios.map((portfolio) => (
+                            <Link
+                                to={`/portfolio/${portfolio.id}`}
+                                className="recent-portfolio-card"
+                                key={portfolio.id}
+                            >
+                                <div className="recent-portfolio-photo">
+                                    {portfolio.foto_perfil ? (
+                                        <img
+                                            src={getImageUrl(
+                                                portfolio.foto_perfil
+                                            )}
+                                            alt=""
+                                        />
+                                    ) : (
+                                        <span>
+                                            {portfolio.name
+                                                ?.charAt(0)
+                                                .toUpperCase() || '?'}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="recent-portfolio-info">
+                                    <h3>{portfolio.name}</h3>
+
+                                    <p>
+                                        {portfolio.turma || 'Turma não informada'}
+                                    </p>
+
+                                    <span>Visitar portfólio →</span>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
         </main>
     );
 }

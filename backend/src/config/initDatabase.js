@@ -1,21 +1,22 @@
-import db from "./database.js";
+
+import db from './database.js';
 
 db.exec(`
     CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    password TEXT NOT NULL,
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password TEXT NOT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
 
     CREATE TABLE IF NOT EXISTS portfolios (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL UNIQUE,
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL UNIQUE,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (user_id) REFERENCES users(id)
-        ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users(id)
+            ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS projetosSENAI (
@@ -35,20 +36,19 @@ db.exec(`
     );
 
     CREATE TABLE IF NOT EXISTS attachments (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    projetosSENAI_id INTEGER NOT NULL,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        projetosSENAI_id INTEGER NOT NULL,
+        categoria TEXT NOT NULL,
+        nome_original TEXT NOT NULL,
+        nome_guardado TEXT NOT NULL,
+        mime_type TEXT,
+        file_size INTEGER,
+        file_path TEXT NOT NULL,
+        uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
-    categoria TEXT NOT NULL,
-    nome_original TEXT NOT NULL,
-    nome_guardado TEXT NOT NULL,
-    mime_type TEXT,
-    file_size INTEGER,
-    file_path TEXT NOT NULL,
-    uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP,
-
-    FOREIGN KEY (projetosSENAI_id) REFERENCES projetosSENAI(id)
-        ON DELETE CASCADE
-);
+        FOREIGN KEY (projetosSENAI_id) REFERENCES projetosSENAI(id)
+            ON DELETE CASCADE
+    );
 
     CREATE TABLE IF NOT EXISTS sessions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,40 +61,43 @@ db.exec(`
             ON DELETE CASCADE
     );
 
-    CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
-    `);
+    CREATE INDEX IF NOT EXISTS idx_sessions_user_id
+    ON sessions(user_id);
+`);
 
-const portfolioColumns = db.prepare("PRAGMA table_info(portfolios)").all();
+const portfolioColumns = db.prepare('PRAGMA table_info(portfolios)').all();
 
 const newColumns = [
-  ["itinerario", "TEXT"],
-  ["turma", "TEXT"],
-  ["apresentacao", "TEXT"],
-  ["reflexao_anual", "TEXT"],
-  ["foto_perfil", "TEXT"],
+    ['itinerario', 'TEXT'],
+    ['turma', 'TEXT'],
+    ['apresentacao', 'TEXT'],
+    ['reflexao_anual', 'TEXT'],
+    ['foto_perfil', 'TEXT']
 ];
 
 for (const [column, type] of newColumns) {
-  const exists = portfolioColumns.some((existing) => existing.name === column);
+    const exists = portfolioColumns.some(
+        (existing) => existing.name === column
+    );
 
-  if (!exists) {
-    db.exec(`ALTER TABLE portfolios ADD COLUMN ${column} ${type}`);
-  }
+    if (!exists) {
+        db.exec(`ALTER TABLE portfolios ADD COLUMN ${column} ${type}`);
+    }
 }
 
-const attachmentColumns = db.prepare("PRAGMA table_info(attachments)").all();
+const attachmentColumns = db.prepare('PRAGMA table_info(attachments)').all();
 
 const hasLegacyAttachments = attachmentColumns.some(
-  (column) => column.name === "registrosSESI_id",
+    (column) => column.name === 'registrosSESI_id'
 );
 
-const migratePortfolioSchema = db.transaction(() => {
-  db.exec(`
+const migrarEsquemaPortfolio = db.transaction(() => {
+    db.exec(`
         DROP TRIGGER IF EXISTS criar_registrosSESI_padrao;
     `);
 
-  if (hasLegacyAttachments) {
-    db.exec(`
+    if (hasLegacyAttachments) {
+        db.exec(`
             CREATE TABLE attachments_new (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 projetosSENAI_id INTEGER NOT NULL,
@@ -140,22 +143,22 @@ const migratePortfolioSchema = db.transaction(() => {
             ALTER TABLE attachments_new
             RENAME TO attachments;
         `);
-  }
+    }
 
-  db.exec(`
+    db.exec(`
         DROP TABLE IF EXISTS registrosSESI;
     `);
 });
 
-migratePortfolioSchema();
+migrarEsquemaPortfolio();
 
-const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all();
+const sessionColumns = db.prepare('PRAGMA table_info(sessions)').all();
 
-if (!sessionColumns.some((column) => column.name === "expires_at")) {
-  db.exec(`
+if (!sessionColumns.some((column) => column.name === 'expires_at')) {
+    db.exec(`
         ALTER TABLE sessions
         ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0
     `);
 }
 
-console.log("Tabelas inicializadas.");
+console.log('Tabelas inicializadas.');

@@ -1,9 +1,9 @@
 
 import { Link, NavLink } from 'react-router-dom';
 
-function Navbar({ user, onLogout }) {
+function Navbar({ user, onLogout, showPortfolioLinks = false }) {
     return (
-        <nav className="navbar">
+        <nav className="navbar" aria-label="Navegação principal">
             <div className="navbar-brand">
                 <img
                     src="/White_Chicken.png"
@@ -15,6 +15,16 @@ function Navbar({ user, onLogout }) {
                     Meu Portfólio
                 </Link>
             </div>
+
+            {showPortfolioLinks && (
+                <div
+                    className="navbar-portfolio-links"
+                    aria-label="Seções do portfólio"
+                >
+                    <a href="#about">Sobre Mim</a>
+                    <a href="#projects">Projetos SENAI</a>
+                </div>
+            )}
 
             <div className="navbar-links">
                 <NavLink
@@ -35,7 +45,7 @@ function Navbar({ user, onLogout }) {
                                 isActive ? 'nav-link active' : 'nav-link'
                             }
                         >
-                            Dashboard
+                            Meu painel
                         </NavLink>
 
                         <button

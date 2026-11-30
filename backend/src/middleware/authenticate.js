@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import db from '../config/database.js';
 
-function authenticate(req, res, next) {
+function autenticarRequisicao(req, res, next) {
     const token = req.cookies?.portfolio_session;
 
     if (!token) {
@@ -56,4 +56,4 @@ function authenticate(req, res, next) {
     next();
 }
 
-export default authenticate;
+export default autenticarRequisicao;

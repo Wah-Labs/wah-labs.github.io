@@ -1,4 +1,3 @@
-
 import { Router } from 'express';
 import db from '../config/database.js';
 import authenticate from '../middleware/authenticate.js';

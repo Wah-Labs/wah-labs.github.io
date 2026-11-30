@@ -5,7 +5,6 @@ import db from '../config/database.js';
 
 const router = Router();
 
-// Search public portfolios by student name
 router.get('/search', (req, res) => {
     const query = req.query.q?.trim();
 
@@ -28,7 +27,6 @@ router.get('/search', (req, res) => {
         `).all(`%${query}%`);
 
         return res.json({ portfolios });
-
     } catch (error) {
         console.error(error);
 
@@ -53,18 +51,18 @@ router.post('/register', (req, res) => {
         });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const emailNormalizado = email.trim().toLowerCase();
     const salt = randomBytes(16).toString('hex');
 
     const passwordHash = scryptSync(password, salt, 64).toString('hex');
     const storedPassword = `${salt}:${passwordHash}`;
 
     try {
-        const createAccount = db.transaction(() => {
+        const criarConta = db.transaction(() => {
             const user = db.prepare(`
                 INSERT INTO users (name, email, password)
                 VALUES (?, ?, ?)
-            `).run(name.trim(), normalizedEmail, storedPassword);
+            `).run(name.trim(), emailNormalizado, storedPassword);
 
             db.prepare(`
                 INSERT INTO portfolios (user_id)
@@ -74,13 +72,12 @@ router.post('/register', (req, res) => {
             return user.lastInsertRowid;
         });
 
-        const userId = createAccount();
+        const userId = criarConta();
 
         return res.status(201).json({
             message: 'Conta criada com sucesso!',
             userId
         });
-
     } catch (error) {
         if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
             return res.status(409).json({

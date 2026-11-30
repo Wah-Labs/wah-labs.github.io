@@ -1,3 +1,4 @@
+
 import multer from 'multer';
 import path from 'path';
 import { randomUUID } from 'crypto';
@@ -83,17 +84,13 @@ const fileFilter = (req, file, callback) => {
     );
 
     if (!category) {
-        return callback(
-            new Error('Tipo de arquivo não permitido.')
-        );
+        return callback(new Error('Tipo de arquivo não permitido.'));
     }
 
     const allowedMimes = allowedFiles[category][extension];
 
     if (!allowedMimes.includes(file.mimetype)) {
-        return callback(
-            new Error('Formato de arquivo inválido.')
-        );
+        return callback(new Error('Formato de arquivo inválido.'));
     }
 
     callback(null, true);
@@ -108,7 +105,6 @@ const upload = multer({
     }
 });
 
-
 const imageFileFilter = (req, file, callback) => {
     const extension = path.extname(file.originalname).toLowerCase();
 
@@ -121,7 +117,7 @@ const imageFileFilter = (req, file, callback) => {
     callback(null, true);
 };
 
-export const uploadProfile = multer({
+export const envioFotoPerfil = multer({
     storage,
     fileFilter: imageFileFilter,
     limits: {
