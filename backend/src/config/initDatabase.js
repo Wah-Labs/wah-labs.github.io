@@ -1,4 +1,3 @@
-
 import db from './database.js';
 
 db.exec(`
@@ -50,6 +49,44 @@ db.exec(`
             ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS projetosSESI (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        portfolio_id INTEGER NOT NULL,
+        categoria TEXT NOT NULL CHECK (
+            categoria IN (
+                'Ciências da Natureza',
+                'Ciências Humanas',
+                'Linguagens',
+                'Matemática'
+            )
+        ),
+        fundamentos_teoricos TEXT,
+        participacao_sala_aula TEXT,
+        projetos_trabalhos_desenvolvidos TEXT,
+        reflexao_critica TEXT,
+        conexoes_interdisciplinares TEXT,
+        aprendizados_escola_vida TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+
+        FOREIGN KEY (portfolio_id) REFERENCES portfolios(id)
+            ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS attachmentsSESI (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        projetosSESI_id INTEGER NOT NULL,
+        categoria TEXT NOT NULL,
+        nome_original TEXT NOT NULL,
+        nome_guardado TEXT NOT NULL,
+        mime_type TEXT,
+        file_size INTEGER,
+        file_path TEXT NOT NULL,
+        uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP,
+
+        FOREIGN KEY (projetosSESI_id) REFERENCES projetosSESI(id)
+            ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS sessions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
@@ -63,6 +100,12 @@ db.exec(`
 
     CREATE INDEX IF NOT EXISTS idx_sessions_user_id
     ON sessions(user_id);
+
+    CREATE INDEX IF NOT EXISTS idx_projetosSESI_portfolio_id
+    ON projetosSESI(portfolio_id);
+
+    CREATE INDEX IF NOT EXISTS idx_attachmentsSESI_project_id
+    ON attachmentsSESI(projetosSESI_id);
 `);
 
 const portfolioColumns = db.prepare('PRAGMA table_info(portfolios)').all();

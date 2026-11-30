@@ -56,6 +56,7 @@ function Portfolio({ onMenuVisibilityChange }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [search, setSearch] = useState('');
+    const [sesiSearch, setSesiSearch] = useState('');
 
     const menuRef = useRef(null);
 
@@ -129,6 +130,14 @@ function Portfolio({ onMenuVisibilityChange }) {
     }, [onMenuVisibilityChange, loading, error, portfolio]);
 
     const projects = portfolio?.projetosSENAI || [];
+    const sesiProjects = portfolio?.projetosSESI || [];
+
+    const categoriasSESI = [
+        'Ciências da Natureza',
+        'Ciências Humanas',
+        'Linguagens',
+        'Matemática'
+    ];
 
     const filteredProjects = useMemo(() => {
         const query = normalizarTexto(search.trim());
@@ -149,6 +158,26 @@ function Portfolio({ onMenuVisibilityChange }) {
             return conteudoPesquisavel.includes(query);
         });
     }, [projects, search]);
+
+    const filteredSesiProjects = useMemo(() => {
+        const query = normalizarTexto(sesiSearch.trim());
+
+        if (!query) return sesiProjects;
+
+        return sesiProjects.filter((project) => {
+            const conteudoPesquisavel = [
+                project.categoria,
+                project.fundamentos_teoricos,
+                project.participacao_sala_aula,
+                project.projetos_trabalhos_desenvolvidos,
+                project.reflexao_critica,
+                project.conexoes_interdisciplinares,
+                project.aprendizados_escola_vida
+            ].map(normalizarTexto).join(' ');
+
+            return conteudoPesquisavel.includes(query);
+        });
+    }, [sesiProjects, sesiSearch]);
 
     if (loading) {
         return (
@@ -224,6 +253,7 @@ function Portfolio({ onMenuVisibilityChange }) {
             >
                 <a href="#about">Sobre Mim</a>
                 <a href="#projects">Projetos SENAI</a>
+                <a href="#sesi-projects">Projetos SESI</a>
             </nav>
 
             <section
@@ -313,6 +343,106 @@ function Portfolio({ onMenuVisibilityChange }) {
                                 </Link>
                             </article>
                         ))}
+                    </div>
+                )}
+            </section>
+
+            <section
+                className="portfolio-section"
+                id="sesi-projects"
+            >
+                <h2>Projetos SESI</h2>
+
+                <div className="project-directory-intro">
+                    <p>
+                        Explore os projetos desenvolvidos nas diferentes
+                        áreas do conhecimento. Selecione um projeto para
+                        consultar seus detalhes.
+                    </p>
+
+                    <label
+                        className="project-search"
+                        htmlFor="sesi-project-search-input"
+                    >
+                        <span>Pesquisar projetos SESI</span>
+
+                        <input
+                            id="sesi-project-search-input"
+                            type="search"
+                            placeholder="Digite uma palavra-chave..."
+                            value={sesiSearch}
+                            onChange={(event) =>
+                                setSesiSearch(event.target.value)
+                            }
+                        />
+                    </label>
+                </div>
+
+                {sesiProjects.length === 0 ? (
+                    <p className="portfolio-empty">
+                        Este portfólio ainda não possui projetos SESI.
+                    </p>
+                ) : filteredSesiProjects.length === 0 ? (
+                    <p className="portfolio-empty">
+                        Nenhum projeto encontrado para essa pesquisa.
+                    </p>
+                ) : (
+                    <div className="portfolio-sesi-categories">
+                        {categoriasSESI.map((categoria) => {
+                            const projetosCategoria =
+                                filteredSesiProjects.filter(
+                                    (project) =>
+                                        project.categoria === categoria
+                                );
+
+                            if (projetosCategoria.length === 0) {
+                                return null;
+                            }
+
+                            return (
+                                <div
+                                    className="portfolio-sesi-category"
+                                    key={categoria}
+                                >
+                                    <h3>{categoria}</h3>
+
+                                    <div className="portfolio-project-list">
+                                        {projetosCategoria.map(
+                                            (project, index) => (
+                                                <article
+                                                    className="portfolio-project-card"
+                                                    key={project.id}
+                                                >
+                                                    <span className="portfolio-project-number">
+                                                        PROJETO SESI
+                                                    </span>
+
+                                                    <h3>
+                                                        Registro {index + 1}
+                                                    </h3>
+
+                                                    <p>
+                                                        {project.projetos_trabalhos_desenvolvidos ||
+                                                            project.fundamentos_teoricos ||
+                                                            'Confira os detalhes deste projeto.'}
+                                                    </p>
+
+                                                    <Link
+                                                        className="project-open-link"
+                                                        to={`/portfolio/${id}/sesi/${project.id}`}
+                                                    >
+                                                        Ver projeto
+                                                        <span aria-hidden="true">
+                                                            {' '}→
+                                                        </span>
+                                                    </Link>
+                                                </article>
+                                            )
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 )}
             </section>

@@ -8,6 +8,7 @@ import usersRouter from './routes/users.js';
 import authRouter from './routes/auth.js';
 import portfoliosRouter from './routes/portfolios.js';
 import senaiRouter from './routes/senai.js';
+import sesiRoutes from './routes/sesi.js';
 
 import './config/initDatabase.js';
 
@@ -26,6 +27,7 @@ app.use('/api/users', usersRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/portfolio', portfoliosRouter);
 app.use('/api/senai', senaiRouter);
+app.use('/api/sesi', sesiRoutes);
 
 app.get('/', (req, res) => {
     res.send('Servidor do portfólio está ligado.');

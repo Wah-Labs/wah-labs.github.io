@@ -1,4 +1,3 @@
-
 import { Router } from 'express';
 import db from '../config/database.js';
 import autenticarRequisicao from '../middleware/authenticate.js';
@@ -143,10 +142,18 @@ router.get('/', autenticarRequisicao, (req, res) => {
         ORDER BY created_at DESC
     `).all(portfolio.id);
 
+    const projetosSESI = db.prepare(`
+        SELECT *
+        FROM projetosSESI
+        WHERE portfolio_id = ?
+        ORDER BY created_at DESC
+    `).all(portfolio.id);
+
     return res.status(200).json({
         portfolio: {
             ...portfolio,
-            projetosSENAI
+            projetosSENAI,
+            projetosSESI
         }
     });
 });
@@ -250,13 +257,21 @@ router.get('/:id', (req, res) => {
         ORDER BY created_at DESC
     `).all(portfolioId);
 
+    const projetosSESI = db.prepare(`
+        SELECT *
+        FROM projetosSESI
+        WHERE portfolio_id = ?
+        ORDER BY created_at DESC
+    `).all(portfolioId);
+
     return res.status(200).json({
         portfolio: {
             ...portfolio,
             foto_perfil: portfolio.foto_perfil
                 ? `/api/portfolio/${portfolio.id}/foto`
                 : null,
-            projetosSENAI
+            projetosSENAI,
+            projetosSESI
         }
     });
 });

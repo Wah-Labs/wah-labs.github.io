@@ -1,4 +1,3 @@
-
 import { Link, NavLink } from 'react-router-dom';
 
 function Navbar({ user, onLogout, showPortfolioLinks = false }) {
@@ -23,6 +22,7 @@ function Navbar({ user, onLogout, showPortfolioLinks = false }) {
                 >
                     <a href="#about">Sobre Mim</a>
                     <a href="#projects">Projetos SENAI</a>
+                    <a href="#sesi-projects">Projetos SESI</a>
                 </div>
             )}
 

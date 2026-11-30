@@ -94,6 +94,53 @@ export function createSenaiProject(project) {
     });
 }
 
+// SESI
+
+export async function getSesiProjects() {
+    const data = await apiRequest('/sesi');
+    return data.projects;
+}
+
+export function createSesiProject(project) {
+    return apiRequest('/sesi', {
+        method: 'POST',
+        body: project
+    });
+}
+
+export function updateSesiProject(id, project) {
+    return apiRequest(`/sesi/${id}`, {
+        method: 'PUT',
+        body: project
+    });
+}
+
+export function deleteSesiProject(id) {
+    return apiRequest(`/sesi/${id}`, {
+        method: 'DELETE'
+    });
+}
+
+export async function getSesiProjectAttachments(projectId) {
+    const data = await apiRequest(
+        `/sesi/${projectId}/attachments`
+    );
+
+    return data.attachments;
+}
+
+export function uploadSesiProjectAttachment(projectId, file) {
+    const formData = new FormData();
+    formData.append('arquivo', file);
+
+    return apiRequest(`/sesi/${projectId}/attachments`, {
+        method: 'POST',
+        body: formData
+    });
+}
+
+// Autenticação
+
 export function loginUser(email, password) {
     return apiRequest('/auth/login', {
         method: 'POST',
@@ -110,6 +157,8 @@ export function logoutUser() {
         method: 'POST'
     });
 }
+
+// Portfólio
 
 export async function getPortfolio(id) {
     const data = await apiRequest(`/portfolio/${id}`);

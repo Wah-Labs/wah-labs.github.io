@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react';
 import {
     BrowserRouter,
@@ -14,6 +13,7 @@ import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Portfolio from './pages/Portfolio.jsx';
 import Project from './pages/Project.jsx';
+import SesiProject from './pages/SesiProject.jsx';
 import Home from './pages/Home.jsx';
 import Navbar from './components/Navbar.jsx';
 
@@ -140,6 +140,11 @@ function AppContent() {
                 <Route
                     path="/portfolio/:id/projeto/:projectId"
                     element={<Project />}
+                />
+
+                <Route
+                    path="/portfolio/:id/sesi/:projectId"
+                    element={<SesiProject />}
                 />
 
                 <Route
